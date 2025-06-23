@@ -1,8 +1,7 @@
 DOCKER ?= docker
 BUILD_PATH ?= .
 PRODUCT_VERSION ?= 1.0.0
-PREFIX ?= gcr.io/cf-pks-golf
-QUAY_PREFIX ?= gcr.io/cf-pks-golf
+PREFIX ?= adamzhang
 BUILD_NUMBER ?= $(shell date +%Y%m%d)
 IMAGE_TAG ?= $(PRODUCT_VERSION).$(BUILD_NUMBER)
 DEV_IMAGE_TAG ?= $(PRODUCT_VERSION)
