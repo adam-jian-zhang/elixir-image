@@ -1,13 +1,81 @@
 # elixir-photon-image
 
-This project provides elixir on photon image.
+This project builds Elixir Docker images in two flavours:
 
-## Location
+- **Photon-based** — VMware Photon OS 5.0, installs Erlang via `tdnf` and builds Elixir from source
+- **Ubuntu-based** — Ubuntu 26.04, installs Erlang and Elixir via `mise`
 
-* [docker hub](https://hub.docker.com/repository/docker/adamzhang/photon-elixir)
+Both flavours support building multiple Elixir versions defined by `ELIXIR_VERSIONS` in `defaults.mk`.
 
-## Usage
+## Image locations
+
+| Flavour | Docker Hub |
+|---------|-----------|
+| Photon  | [adamzhang/photon-elixir](https://hub.docker.com/repository/docker/adamzhang/photon-elixir) |
+| Ubuntu  | [adamzhang/ubuntu-elixir](https://hub.docker.com/repository/docker/adamzhang/ubuntu-elixir) |
+
+## Configuration
+
+Key variables in `defaults.mk` (override on the `make` command line as needed):
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ELIXIR_VERSIONS` | `1.18.4-otp-27 1.19.5-otp-27` | Space-separated list of versions to build |
+| `ERLANG_VERSION` | `27.3.4.6` | Erlang version (ubuntu builds only) |
+| `PREFIX` | `adamzhang` | Docker Hub username / registry prefix |
+
+## Building
+
+### Photon images
 
 ```bash
-docker run -it adamzhang/photon-elixir:v1.18.3 "/bin/bash"
+# Build all versions defined in ELIXIR_VERSIONS
+make build-elixir-photon-images
+
+# Build a single specific version
+make build-elixir-photon-image-1.18.4-otp-27
+
+# Push all versions
+make push-elixir-photon-images
+
+# Push a single specific version
+make push-elixir-photon-image-1.18.4-otp-27
 ```
+
+### Ubuntu images
+
+```bash
+# Build all versions defined in ELIXIR_VERSIONS
+make build-elixir-ubuntu-images
+
+# Build a single specific version
+make build-elixir-ubuntu-image-1.18.4-otp-27
+
+# Push all versions
+make push-elixir-ubuntu-images
+
+# Push a single specific version
+make push-elixir-ubuntu-image-1.18.4-otp-27
+```
+
+### Build everything (all flavours, all versions)
+
+```bash
+make all
+```
+
+## Running
+
+```bash
+# Photon
+docker run -it adamzhang/photon-elixir:v1.18.4-otp-27 bash
+make run-elixir-photon-1.18.4-otp-27
+
+# Ubuntu
+docker run -it adamzhang/ubuntu-elixir:v1.18.4-otp-27 bash
+make run-elixir-ubuntu-1.18.4-otp-27
+```
+
+## Image tags
+
+Each built image is tagged with the full Elixir version prefixed by `v` (e.g. `v1.18.4-otp-27`) and additionally tagged as `latest`.

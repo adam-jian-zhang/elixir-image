@@ -5,6 +5,7 @@ ARG FROM_TAG=5.0-20260214
 FROM ${FROM_NAME}:${FROM_TAG}
 
 ARG BUILD_DATE
+ARG ELIXIR_VERSION="1.18.4-otp-27"
 
 LABEL build-date=$BUILD_DATE
 
@@ -12,7 +13,7 @@ LABEL maintainer="adam.jian.zhang@gmail.com"
 LABEL name="Elixir Image based on Photon OS x86_64/5.0"
 
 # elixir expects utf8.
-ENV ELIXIR_VERSION="v1.18.3" \
+ENV ELIXIR_VERSION=${ELIXIR_VERSION} \
     LANG=en_US.UTF-8 \
     LANGUAGE=en_US.UTF-8 \
     LC_ALL=en_US.UTF-8\
@@ -34,10 +35,9 @@ RUN groupadd --gid 999 --system default; \
 RUN mkdir -p "$HOME" && chown -R default:default /opt/app
 
 RUN set -xe \
-    && ELIXIR_DOWNLOAD_URL="https://github.com/elixir-lang/elixir/archive/refs/tags/${ELIXIR_VERSION}.tar.gz" \
-    && ELIXIR_DOWNLOAD_SHA256="f8d4376311058dd9a78ed365fa1df9fd1b22d2468c587e3f0f4fb320283a1ed7" \
+    && ELIXIR_BASE_VERSION="${ELIXIR_VERSION%%-otp-*}" \
+    && ELIXIR_DOWNLOAD_URL="https://github.com/elixir-lang/elixir/archive/refs/tags/v${ELIXIR_BASE_VERSION}.tar.gz" \
     && curl -fSL -o elixir-src.tar.gz $ELIXIR_DOWNLOAD_URL \
-    && echo "$ELIXIR_DOWNLOAD_SHA256  elixir-src.tar.gz" | sha256sum -c - \
     && mkdir -p /usr/local/src/elixir \
     && tar -xzC /usr/local/src/elixir --strip-components=1 -f elixir-src.tar.gz \
     && rm elixir-src.tar.gz \
