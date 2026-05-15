@@ -1,0 +1,80 @@
+ARG FROM_NAME=ubuntu
+ARG FROM_TAG=26.04
+
+FROM ${FROM_NAME}:${FROM_TAG}
+
+ARG BUILD_DATE
+
+# These values serve as fallbacks if not provided via --build-arg
+ARG ERLANG_VERSION="27.3.4.6"
+ARG ELIXIR_VERSION="1.18.4-otp-27"
+
+LABEL build-date=$BUILD_DATE
+LABEL maintainer="adam.jian.zhang@gmail.com"
+LABEL name="Elixir Image based on Ubuntu with mise"
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    ERLANG_VERSION=${ERLANG_VERSION} \
+    ELIXIR_VERSION=${ELIXIR_VERSION} \
+    LANG=en_US.UTF-8 \
+    LANGUAGE=en_US.UTF-8 \
+    LC_ALL=en_US.UTF-8 \
+    HOME=/opt/app \
+    TERM=xterm \
+    MISE_DATA_DIR=/opt/mise \
+    MISE_CONFIG_DIR=/opt/mise \
+    PATH=/opt/mise/shims:/usr/local/bin:$PATH \
+    KERL_BUILD_DOCS="no" \
+    KERL_INSTALL_MANPAGES="no" \
+    KERL_INSTALL_HTMLDOCS="no" \
+    KERL_CONFIGURE_OPTIONS="--without-javac --without-wx --without-debugger --without-observer --without-jinterface --without-odbc --disable-sctp"
+
+RUN groupadd --gid 999 --system default && \
+    useradd --uid 999 --system --home-dir "$HOME" --gid default default && \
+    mkdir -p "$HOME" /opt/mise && \
+    chown -R default:default /opt/app /opt/mise
+
+WORKDIR /opt/app
+
+# Install system build dependencies, mise, Erlang, Elixir, and then clean up
+RUN apt-get update -y && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    autoconf \
+    m4 \
+    libncurses-dev \
+    libssl-dev \
+    unzip \
+    curl \
+    git \
+    ca-certificates \
+    gnupg \
+    locales \
+    && \
+    locale-gen en_US.UTF-8 && \
+    install -dm 755 /etc/apt/keyrings && \
+    curl -fSs https://mise.en.dev/gpg-key.pub | tee /etc/apt/keyrings/mise-archive-keyring.asc > /dev/null && \
+    echo "deb [signed-by=/etc/apt/keyrings/mise-archive-keyring.asc] https://mise.en.dev/deb stable main" | tee /etc/apt/sources.list.d/mise.list && \
+    apt-get update -y && \
+    apt-get install -y --no-install-recommends mise && \
+    \
+    chroot --userspec=default:default / bash -c " \
+        mise install -y erlang@${ERLANG_VERSION} && \
+        mise use --global erlang@${ERLANG_VERSION} && \
+        mise install -y elixir@${ELIXIR_VERSION} && \
+        mise use --global elixir@${ELIXIR_VERSION} && \
+        mise prune -y && \
+        rm -rf /opt/app/.cache/mise /opt/mise/downloads \
+    " && \
+    \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+USER root
+# Ensure passwords don't expire
+RUN chage -I -1 -m 0 -M 99999 -E -1 root && \
+    chage -I -1 -m 0 -M 99999 -E -1 default
+
+# USER default
+
+# CMD ["iex"]
