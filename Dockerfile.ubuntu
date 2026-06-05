@@ -6,7 +6,7 @@ FROM ${FROM_NAME}:${FROM_TAG}
 ARG BUILD_DATE
 
 # These values serve as fallbacks if not provided via --build-arg
-ARG ERLANG_VERSION="27.3.4.6"
+ARG ERLANG_VERSION="27.3.4.12"
 ARG ELIXIR_VERSION="1.18.4-otp-27"
 
 LABEL build-date=$BUILD_DATE
@@ -24,6 +24,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     MISE_DATA_DIR=/opt/mise \
     MISE_CONFIG_DIR=/opt/mise \
     PATH=/opt/mise/shims:/usr/local/bin:$PATH \
+    MAKEFLAGS="-j4" \
     KERL_BUILD_DOCS="no" \
     KERL_INSTALL_MANPAGES="no" \
     KERL_INSTALL_HTMLDOCS="no" \
@@ -59,6 +60,7 @@ RUN apt-get update -y && \
     apt-get install -y --no-install-recommends mise && \
     \
     chroot --userspec=default:default / bash -c " \
+        export MAKEFLAGS=\"-j\$(nproc)\" && \
         mise install -y erlang@${ERLANG_VERSION} && \
         mise use --global erlang@${ERLANG_VERSION} && \
         mise install -y elixir@${ELIXIR_VERSION} && \

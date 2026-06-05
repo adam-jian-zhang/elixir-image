@@ -10,7 +10,7 @@ ARG ELIXIR_VERSION="1.18.4-otp-27"
 LABEL build-date=$BUILD_DATE
 
 LABEL maintainer="adam.jian.zhang@gmail.com"
-LABEL name="Elixir Image based on Photon OS x86_64/5.0"
+LABEL name="Elixir Image based on Photon OS 5.0"
 
 # elixir expects utf8.
 ENV ELIXIR_VERSION=${ELIXIR_VERSION} \
@@ -42,7 +42,7 @@ RUN set -xe \
     && tar -xzC /usr/local/src/elixir --strip-components=1 -f elixir-src.tar.gz \
     && rm elixir-src.tar.gz \
     && cd /usr/local/src/elixir \
-    && make install clean
+    && make -j$(nproc) install clean
 
 RUN chage -I -1 -m 0 -M 99999 -E -1 root
 RUN chage -I -1 -m 0 -M 99999 -E -1 default

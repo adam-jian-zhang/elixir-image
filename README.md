@@ -21,8 +21,34 @@ Key variables in `defaults.mk` (override on the `make` command line as needed):
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `ELIXIR_VERSIONS` | `1.18.4-otp-27 1.19.5-otp-27` | Space-separated list of versions to build |
-| `ERLANG_VERSION` | `27.3.4.6` | Erlang version (ubuntu builds only) |
+| `ERLANG_VERSION` | `27.3.4.12` | Erlang version (ubuntu builds only) |
 | `PREFIX` | `adamzhang` | Docker Hub username / registry prefix |
+| `PLATFORMS` | `linux/amd64,linux/arm64` | Target architectures for Docker Buildx |
+| `BUILDER` | `multi-arch-builder` | The Docker Buildx builder instance to use |
+
+## Multi-Architecture Support
+
+This project uses Docker Buildx to build multi-architecture images for `linux/amd64` and `linux/arm64`. 
+
+**Prerequisites**: Before running the build commands, you must ensure a Buildx builder instance is created and active. You can set this up by running:
+```bash
+docker buildx create --use --name multi-arch-builder
+docker buildx inspect --bootstrap
+```
+
+**Using a Proxy**: If you are behind a corporate proxy and need the builder to route traffic through it (e.g., for pulling base images or downloading packages), you can pass the proxy environment variables when creating the builder. It is best practice to provide both lowercase and uppercase variants to ensure all tools recognize them:
+```bash
+docker buildx create --use --name multi-arch-builder \
+  --driver docker-container \
+  --driver-opt network=host \
+  --driver-opt env.http_proxy=http://your-proxy.example.com:8080 \
+  --driver-opt env.https_proxy=http://your-proxy.example.com:8080 \
+  --driver-opt "env.no_proxy=localhost,127.0.0.1,.example.com" \
+  --driver-opt env.HTTP_PROXY=http://your-proxy.example.com:8080 \
+  --driver-opt env.HTTPS_PROXY=http://your-proxy.example.com:8080 \
+  --driver-opt "env.NO_PROXY=localhost,127.0.0.1,.example.com"
+docker buildx inspect --bootstrap
+```
 
 ## Building
 
